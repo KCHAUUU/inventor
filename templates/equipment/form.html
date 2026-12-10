@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Редактирование' if editing else 'Новое оборудование' }}{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('equipment_list') }}">Оборудование</a><span class="crumb-sep">/</span><strong>{{ 'Редактирование карточки' if editing else 'Новая карточка' }}</strong>{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><div class="eyebrow">КАРТОЧКА ОБОРУДОВАНИЯ</div><h1>{{ 'Изменить сведения' if editing else 'Новое оборудование' }}</h1><p>{{ 'Обновите характеристики оборудования.' if editing else 'Заполните сведения для постановки оборудования на учёт.' }}</p></div>
+  <a class="btn btn-light" href="{{ url_for('equipment_detail', equipment_id=item.id) if editing and item.id else url_for('equipment_list') }}">Отмена</a>
+</div>
+<form method="post" class="content-card equipment-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="form-section-title"><span class="step-number">01</span><div><h2>Идентификация</h2><p>Поля со звёздочкой обязательны</p></div></div>
+  <div class="form-grid">
+    <label class="field-label">Наименование <span class="required">*</span>
+      <input class="form-control" name="name" required maxlength="120" value="{{ item.get('name','') }}" placeholder="Например, Ноутбук">
+    </label>
+    <label class="field-label">Категория <span class="required">*</span>
+      <select class="form-select" name="category_id" required>
+        <option value="">Выберите категорию</option>
+        {% for category in categories %}<option value="{{ category.id }}" {% if item.get('category_id', '')|string == category.id|string %}selected{% endif %}>{{ category.name }}</option>{% endfor %}
+      </select>
+    </label>
+    <label class="field-label">Инвентарный номер <span class="required">*</span>
+      <input class="form-control" name="inventory_number" required maxlength="60" value="{{ item.get('inventory_number','') }}" placeholder="Например, INV-00124">
+      <span class="field-hint">Уникальный номер в системе учёта</span>
+    </label>
+    <label class="field-label">Серийный номер
+      <input class="form-control" name="serial_number" value="{{ item.get('serial_number','') }}" maxlength="100" placeholder="Серийный номер производителя">
+    </label>
+    <label class="field-label">Производитель
+      <input class="form-control" name="manufacturer" value="{{ item.get('manufacturer','') }}" maxlength="100" placeholder="Например, Lenovo">
+    </label>
+    <label class="field-label">Модель
+      <input class="form-control" name="model" value="{{ item.get('model','') }}" maxlength="100" placeholder="Модель устройства">
+    </label>
+    <label class="field-label">Дата поступления
+      <input class="form-control" type="date" name="received_date" value="{{ item.get('received_date','') }}">
+    </label>
+    <label class="field-label">Место хранения
+      <select class="form-select" name="location_id">
+        <option value="">Не указано</option>
+        {% for location in locations %}<option value="{{ location.id }}" {% if item.get('location_id', item.get('current_location_id',''))|string == location.id|string %}selected{% endif %}>{{ location.name }}</option>{% endfor %}
+      </select>
+    </label>
+  </div>
+  <div class="form-section-title section-spaced"><span class="step-number">02</span><div><h2>Дополнительные сведения</h2><p>Примечания и комментарии к карточке</p></div></div>
+  <label class="field-label">Примечание
+    <textarea class="form-control" name="notes" rows="3" maxlength="500" placeholder="Дополнительная информация">{{ item.get('notes','') }}</textarea>
+  </label>
+  <div class="form-actions">
+    <a class="btn btn-light" href="{{ url_for('equipment_detail', equipment_id=item.id) if editing and item.id else url_for('equipment_list') }}">Отмена</a>
+    <button class="btn btn-primary" type="submit">{{ 'Сохранить изменения' if editing else 'Добавить в каталог' }}</button>
+  </div>
+</form>
+{% if not categories or not locations %}
+<div class="helper-note"><span>i</span><div><strong>Сначала заполните справочники</strong><p>Добавьте категории и места хранения, чтобы использовать их в карточках оборудования.</p><a href="{{ url_for('directory') }}">Открыть справочники →</a></div></div>
+{% endif %}
+{% endblock %}

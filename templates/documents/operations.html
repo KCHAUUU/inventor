@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}История операций{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('documents_index') }}">Документы</a><span class="crumb-sep">/</span><strong>История операций</strong>{% endblock %}
+{% block content %}
+<div class="page-heading no-print">
+  <div><div class="eyebrow">ЖУРНАЛ УЧЁТА</div><h1>История операций</h1><p>Фильтруйте записи по периоду и выводите журнал на печать.</p></div>
+  <button class="btn btn-primary" onclick="window.print()" type="button">Печать / PDF <span>↗</span></button>
+</div>
+<section class="content-card report-card">
+  <form method="get" class="report-filter no-print">
+    <label class="field-label">С даты<input class="form-control" type="date" name="date_from" value="{{ date_from }}"></label>
+    <label class="field-label">По дату<input class="form-control" type="date" name="date_to" value="{{ date_to }}"></label>
+    <button class="btn btn-dark-soft align-self-end" type="submit">Показать</button>
+    <a class="btn btn-light align-self-end" href="{{ url_for('document_operations') }}">Сбросить</a>
+  </form>
+  <div class="report-header">
+    <div class="report-logo">И</div><div><div class="eyebrow">ИНВЕНТАРНЫЙ УЧЁТ</div><h2>Журнал операций с оборудованием</h2><p>Период: {{ date_from or 'за всё время' }} — {{ date_to or 'по текущую дату' }} · {{ rows|length }} записей</p></div>
+  </div>
+  <div class="table-responsive">
+  <table class="table app-table report-table align-middle">
+    <thead><tr><th>Дата</th><th>Операция</th><th>Оборудование</th><th>Изменение</th><th>Зарегистрировал</th><th class="no-print"></th></tr></thead>
+    <tbody>{% for row in rows %}
+      <tr>
+        <td>{{ row.operation_date[:10] }}</td>
+        <td>{{ operation_labels.get(row.operation_type, row.operation_type) }}</td>
+        <td>{{ row.equipment_name }}<br><span class="table-subline">{{ row.inventory_number }}</span></td>
+        <td class="change-cell">
+          {% if row.from_location_name != row.to_location_name and (row.from_location_name or row.to_location_name) %}Место: {{ row.from_location_name or '—' }} → {{ row.to_location_name or '—' }}<br>{% endif %}
+          {% if row.from_employee_name != row.to_employee_name and (row.from_employee_name or row.to_employee_name) %}Сотрудник: {{ row.from_employee_name or '—' }} → {{ row.to_employee_name or '—' }}<br>{% endif %}
+          {% if row.from_status_name != row.to_status_name and (row.from_status_name or row.to_status_name) %}Состояние: {{ row.from_status_name or '—' }} → {{ row.to_status_name or '—' }}{% endif %}
+          {% if row.note %}<small class="table-subline">{{ row.note }}</small>{% endif %}
+        </td>
+        <td>{{ row.operator_name }}</td>
+        <td class="no-print">{% if row.operation_type in ['issue','return'] %}<a class="tiny-link" href="{{ url_for('document_act', operation_id=row.id) }}">Акт →</a>{% endif %}</td>
+      </tr>
+    {% else %}<tr><td colspan="6" class="empty-table-cell">За выбранный период операций нет.</td></tr>{% endfor %}</tbody>
+  </table>
+  </div>
+</section>
+{% endblock %}

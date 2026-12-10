@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Пользователь' if editing else 'Новый пользователь' }}{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('users_list') }}">Пользователи</a><span class="crumb-sep">/</span><strong>{{ 'Изменение учётной записи' if editing else 'Новая учётная запись' }}</strong>{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">УЧЁТНЫЕ ЗАПИСИ</div><h1>{{ 'Изменить пользователя' if editing else 'Новый пользователь' }}</h1><p>{{ 'Обновите имя, роль или задайте новый пароль.' if editing else 'Создайте логин и назначьте роль.' }}</p></div><a class="btn btn-light" href="{{ url_for('users_list') }}">Отмена</a></div>
+<form method="post" class="content-card narrow-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label class="field-label">ФИО пользователя <span class="required">*</span><input class="form-control" name="full_name" required maxlength="100" autocomplete="name" value="{{ user.full_name if editing else '' }}"></label>
+  {% if not editing %}
+  <label class="field-label mt-3">Логин <span class="required">*</span><input class="form-control" name="username" required maxlength="60" autocomplete="username"></label>
+  <label class="field-label mt-3">Пароль <span class="required">*</span><span class="field-hint">Не менее 10 символов. Сообщите пароль пользователю безопасным способом.</span><input class="form-control" type="password" name="password" required minlength="10" autocomplete="new-password"></label>
+  {% else %}
+  <div class="read-only-field"><span>Логин</span><strong class="mono-tag">{{ user.username }}</strong></div>
+  <label class="field-label mt-3">Новый пароль <span class="field-hint">Оставьте поле пустым, если менять пароль не нужно.</span><input class="form-control" type="password" name="new_password" minlength="10" autocomplete="new-password"></label>
+  {% endif %}
+  <label class="field-label mt-3">Роль <span class="required">*</span>
+    <select class="form-select" name="role_id" required>
+      <option value="">Выберите роль</option>
+      {% for role in roles %}<option value="{{ role.id }}" {% if editing and user.role_id == role.id %}selected{% endif %}>{{ role.name }}</option>{% endfor %}
+    </select>
+  </label>
+  <div class="helper-note inline-helper"><span>i</span><div><strong>Роль определяет возможности пользователя</strong><p>Специалист ведёт учёт, руководитель просматривает сведения, администратор управляет системой.</p></div></div>
+  <div class="form-actions"><a class="btn btn-light" href="{{ url_for('users_list') }}">Отмена</a><button class="btn btn-primary" type="submit">{{ 'Сохранить изменения' if editing else 'Создать пользователя' }}</button></div>
+</form>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Инвентарная ведомость{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('documents_index') }}">Документы</a><span class="crumb-sep">/</span><strong>Инвентарная ведомость</strong>{% endblock %}
+{% block content %}
+<div class="page-heading no-print">
+  <div><div class="eyebrow">ОТЧЁТ ПО КАТАЛОГУ</div><h1>Инвентарная ведомость</h1><p>{{ rows|length }} единиц оборудования в выборке.</p></div>
+  <button class="btn btn-primary" onclick="window.print()" type="button">Печать / PDF <span>↗</span></button>
+</div>
+<section class="content-card report-card">
+  <div class="report-header">
+    <div class="report-logo">И</div><div><div class="eyebrow">ИНВЕНТАРНЫЙ УЧЁТ</div><h2>Инвентарная ведомость оборудования</h2><p>Сформировано {{ today }}</p></div>
+  </div>
+  <form method="get" class="report-filter no-print">
+    <label class="field-label">Отбор по состоянию
+      <select class="form-select" name="status">
+        <option value="">Все состояния</option>
+        {% for code, label in status_labels.items() %}<option value="{{ code }}" {% if selected_status == code %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </label>
+    <button class="btn btn-dark-soft" type="submit">Применить</button>
+    <a class="btn btn-light" href="{{ url_for('document_inventory') }}">Сбросить</a>
+  </form>
+  <div class="table-responsive">
+  <table class="table app-table report-table align-middle">
+    <thead><tr><th>№</th><th>Инвентарный №</th><th>Наименование</th><th>Категория / модель</th><th>Состояние</th><th>Место хранения</th><th>Ответственный</th></tr></thead>
+    <tbody>
+    {% for row in rows %}
+      <tr><td>{{ loop.index }}</td><td>{{ row.inventory_number }}</td><td>{{ row.name }}</td><td>{{ row.category_name }}{% if row.model %}<br>{{ row.model }}{% endif %}</td><td>{{ row.status_name }}</td><td>{{ row.location_name or '—' }}</td><td>{{ row.employee_name or '—' }}</td></tr>
+    {% else %}<tr><td colspan="7" class="empty-table-cell">Нет записей для выбранных условий.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <div class="report-signatures"><span>Ответственный за учёт: ____________________</span><span>Подпись: ____________________</span></div>
+</section>
+{% endblock %}

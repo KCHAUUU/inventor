@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Акт {{ operation_labels[operation.operation_type]|lower }}{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('equipment_detail', equipment_id=operation.equipment_id) }}">Карточка оборудования</a><span class="crumb-sep">/</span><strong>Акт</strong>{% endblock %}
+{% block content %}
+<div class="page-heading no-print">
+  <div><div class="eyebrow">ПЕЧАТНАЯ ФОРМА</div><h1>Акт {{ 'выдачи' if operation.operation_type == 'issue' else 'возврата' }}</h1><p>Документ сформирован по сохранённой операции.</p></div>
+  <button class="btn btn-primary" onclick="window.print()" type="button">Печать / PDF <span>↗</span></button>
+</div>
+<article class="content-card printable-document">
+  <div class="doc-topline"><span>Организация</span><span>Форма инвентарного учёта</span></div>
+  <div class="doc-title"><div class="report-logo">И</div><div><div class="eyebrow">АКТ</div><h2>{{ 'выдачи оборудования' if operation.operation_type == 'issue' else 'возврата оборудования' }}</h2><p>№ {{ operation.id }} от {{ operation.operation_date[:10] }}</p></div></div>
+  <p class="doc-intro">
+    {% if operation.operation_type == 'issue' %}
+    Настоящим актом подтверждается передача оборудования сотруднику для использования.
+    {% else %}
+    Настоящим актом подтверждается возврат оборудования ответственному за учёт.
+    {% endif %}
+  </p>
+  <table class="table doc-data-table">
+    <tbody>
+      <tr><th>Наименование</th><td>{{ operation.equipment_name }}</td></tr>
+      <tr><th>Категория</th><td>{{ operation.category_name }}</td></tr>
+      <tr><th>Инвентарный номер</th><td>{{ operation.inventory_number }}</td></tr>
+      <tr><th>Серийный номер</th><td>{{ operation.serial_number or 'Не указан' }}</td></tr>
+      <tr><th>Модель</th><td>{{ operation.model or 'Не указана' }}</td></tr>
+      {% if operation.operation_type == 'issue' %}
+      <tr><th>Получатель</th><td>{{ operation.to_employee_name or 'Не указан' }}{% if operation.to_department %}, {{ operation.to_department }}{% endif %}</td></tr>
+      <tr><th>Место хранения</th><td>{{ operation.to_location_name or 'Не указано' }}</td></tr>
+      {% else %}
+      <tr><th>Сотрудник, вернувший оборудование</th><td>{{ operation.from_employee_name or 'Не указан' }}{% if operation.from_department %}, {{ operation.from_department }}{% endif %}</td></tr>
+      <tr><th>Место хранения после возврата</th><td>{{ operation.to_location_name or 'Не указано' }}</td></tr>
+      {% endif %}
+      <tr><th>Состояние после операции</th><td>{{ operation.to_status_name or 'Не указано' }}</td></tr>
+      {% if operation.note %}<tr><th>Примечание</th><td>{{ operation.note }}</td></tr>{% endif %}
+    </tbody>
+  </table>
+  <p class="doc-confirmation">Оборудование осмотрено. Сведения, указанные в настоящем акте, подтверждены сторонами.</p>
+  <div class="signature-grid">
+    <div><strong>Ответственный за учёт</strong><span>{{ operation.operator_name }}</span><div class="signature-line">Подпись</div></div>
+    <div><strong>{{ 'Получатель оборудования' if operation.operation_type == 'issue' else 'Сотрудник' }}</strong><span>{{ operation.to_employee_name if operation.operation_type == 'issue' else operation.from_employee_name or ' ' }}</span><div class="signature-line">Подпись</div></div>
+  </div>
+  <div class="doc-footer">Документ сформирован в Инвентарной системе учёта оборудования.</div>
+</article>
+{% endblock %}

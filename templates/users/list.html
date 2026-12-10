@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Пользователи{% endblock %}
+{% block breadcrumb %}<span>Администрирование</span><span class="crumb-sep">/</span><strong>Пользователи</strong>{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><div class="eyebrow">АДМИНИСТРИРОВАНИЕ</div><h1>Пользователи</h1><p>Учётные записи и уровни доступа к системе.</p></div>
+  <a class="btn btn-primary" href="{{ url_for('user_new') }}"><span class="btn-plus">＋</span> Создать пользователя</a>
+</div>
+<section class="content-card table-card">
+  <div class="section-heading"><div><h2>Учётные записи</h2><p>{{ rows|length }} пользователей</p></div>
+    <form method="post" action="{{ url_for('backup_now') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-light" type="submit">Создать копию базы</button></form>
+  </div>
+  <div class="table-responsive"><table class="table app-table align-middle">
+    <thead><tr><th>Пользователь</th><th>Логин</th><th>Роль</th><th>Создан</th><th>Доступ</th><th></th></tr></thead>
+    <tbody>{% for row in rows %}
+      <tr>
+        <td><span class="user-table-avatar">{{ row.full_name[:1]|upper }}</span>{{ row.full_name }}</td>
+        <td><span class="mono-tag">{{ row.username }}</span></td>
+        <td><span class="role-pill role-{{ row.role_code }}">{{ row.role_name }}</span></td>
+        <td>{{ row.created_at[:10] }}</td>
+        <td><span class="status-badge {{ 'status-available' if row.active else 'status-retired' }}"><i></i>{{ 'Активен' if row.active else 'Заблокирован' }}</span></td>
+        <td class="text-end">
+          <a class="btn btn-sm btn-light me-1" href="{{ url_for('user_edit', user_id=row.id) }}">Изменить</a>
+          {% if row.id != current_user.id %}
+          <form method="post" action="{{ url_for('user_toggle', user_id=row.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-sm {{ 'btn-outline-danger' if row.active else 'btn-outline-success' }}" type="submit">{{ 'Заблокировать' if row.active else 'Включить' }}</button>
+          </form>
+          {% else %}<span class="current-user-label">Вы</span>{% endif %}
+        </td>
+      </tr>
+    {% endfor %}</tbody>
+  </table></div>
+</section>
+<section class="content-card backup-card">
+  <div class="backup-symbol">⤓</div><div class="backup-copy"><h2>Резервные копии</h2><p>Автоматическая копия создаётся не чаще одного раза в сутки. Сохраняются последние 30 копий.</p></div>
+  {% if backup_files %}
+    <div class="backup-files">{% for file in backup_files[:3] %}<a class="backup-download" href="{{ url_for('download_backup', filename=file.name) }}">{{ file.name }} ↓</a>{% endfor %}</div>
+  {% endif %}
+</section>
+{% endblock %}

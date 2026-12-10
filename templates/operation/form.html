@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{{ operation_labels[kind] }}{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('equipment_list') }}">Оборудование</a><span class="crumb-sep">/</span><a href="{{ url_for('equipment_detail', equipment_id=item.id) }}">{{ item.inventory_number }}</a><span class="crumb-sep">/</span><strong>{{ operation_labels[kind] }}</strong>{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><div class="eyebrow">ОПЕРАЦИЯ С ОБОРУДОВАНИЕМ</div><h1>{{ operation_labels[kind] }}</h1><p>{{ item.name }} · <span class="mono-tag">{{ item.inventory_number }}</span></p></div>
+  <a class="btn btn-light" href="{{ url_for('equipment_detail', equipment_id=item.id) }}">Отмена</a>
+</div>
+<form method="post" class="content-card operation-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="operation-context">
+    <div><span>Текущее состояние</span><strong><span class="status-badge status-{{ item.status_code }}"><i></i>{{ item.status_name }}</span></strong></div>
+    <div><span>Текущее место</span><strong>{{ item.location_name or 'Не указано' }}</strong></div>
+    <div><span>Ответственный</span><strong>{{ item.employee_name or 'Не назначен' }}</strong></div>
+  </div>
+  {% if kind == 'issue' %}
+  <label class="field-label">Сотрудник-получатель <span class="required">*</span>
+    <select class="form-select" name="employee_id" required><option value="">Выберите сотрудника</option>{% for person in employees %}<option value="{{ person.id }}" {% if form.get('employee_id','')|string == person.id|string %}selected{% endif %}>{{ person.full_name }}{% if person.department %} — {{ person.department }}{% endif %}</option>{% endfor %}</select>
+    {% if not employees %}<span class="field-hint warning-text">Сначала добавьте сотрудников в справочник.</span>{% endif %}
+  </label>
+  {% elif kind == 'return' %}
+  <label class="field-label">Место хранения после возврата
+    <select class="form-select" name="location_id"><option value="">Оставить текущее место</option>{% for location in locations %}<option value="{{ location.id }}" {% if item.current_location_id == location.id %}selected{% endif %}>{{ location.name }}</option>{% endfor %}</select>
+  </label>
+  {% elif kind == 'move' %}
+  <label class="field-label">Новое место хранения <span class="required">*</span>
+    <select class="form-select" name="location_id" required><option value="">Выберите место</option>{% for location in locations %}<option value="{{ location.id }}" {% if form.get('location_id','')|string == location.id|string %}selected{% endif %}>{{ location.name }}</option>{% endfor %}</select>
+    {% if not locations %}<span class="field-hint warning-text">Сначала добавьте места хранения в справочник.</span>{% endif %}
+  </label>
+  {% elif kind == 'status' %}
+  <label class="field-label">Новое состояние <span class="required">*</span>
+    <select class="form-select" name="status_id" required><option value="">Выберите состояние</option>{% for status in statuses %}<option value="{{ status.id }}" {% if form.get('status_id','')|string == status.id|string %}selected{% endif %}>{{ status.name }}</option>{% endfor %}</select>
+  </label>
+  {% endif %}
+  <label class="field-label mt-3">Дата операции <span class="required">*</span>
+    <input class="form-control" type="date" name="operation_date" required value="{{ form.get('operation_date', today) }}">
+  </label>
+  <label class="field-label mt-3">Примечание
+    <textarea class="form-control" name="note" rows="3" maxlength="500" placeholder="При необходимости добавьте комментарий">{{ form.get('note','') }}</textarea>
+  </label>
+  <div class="form-actions">
+    <a class="btn btn-light" href="{{ url_for('equipment_detail', equipment_id=item.id) }}">Отмена</a>
+    <button class="btn btn-primary" type="submit">Подтвердить {{ operation_labels[kind]|lower }}</button>
+  </div>
+</form>
+{% endblock %}

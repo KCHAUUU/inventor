@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Первый запуск{% endblock %}
+{% block auth_content %}
+<div class="auth-brand"><span class="brand-mark">И</span><div><strong>Инвентарная</strong><small>Учёт оборудования</small></div></div>
+<section class="auth-card">
+  <div class="eyebrow">ПЕРВЫЙ ЗАПУСК</div>
+  <h1>Создайте администратора</h1>
+  <p class="muted">Эта учётная запись будет управлять доступом и пользователями системы.</p>
+  <form method="post" class="form-stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="field-label">Имя и фамилия
+      <input class="form-control" name="full_name" required maxlength="100" autocomplete="name" placeholder="Например, Анна Иванова">
+    </label>
+    <label class="field-label">Логин
+      <input class="form-control" name="username" required maxlength="60" autocomplete="username" placeholder="admin">
+    </label>
+    <label class="field-label">Пароль <span class="field-hint">не менее 10 символов</span>
+      <input class="form-control" type="password" name="password" required minlength="10" autocomplete="new-password">
+    </label>
+    <label class="field-label">Повторите пароль
+      <input class="form-control" type="password" name="confirm_password" required minlength="10" autocomplete="new-password">
+    </label>
+    <button class="btn btn-primary w-100 mt-2" type="submit">Создать учётную запись</button>
+  </form>
+</section>
+<p class="auth-footnote">Данные хранятся локально в базе приложения.</p>
+{% endblock %}

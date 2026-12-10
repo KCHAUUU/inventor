@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Оборудование{% endblock %}
+{% block breadcrumb %}<span>Рабочее пространство</span><span class="crumb-sep">/</span><strong>Оборудование</strong>{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><div class="eyebrow">ИНВЕНТАРНЫЙ КАТАЛОГ</div><h1>Оборудование</h1><p>Карточки техники, текущее состояние и место хранения.</p></div>
+  {% if current_user.role_code in ['admin','operator'] %}<a class="btn btn-primary" href="{{ url_for('equipment_new') }}"><span class="btn-plus">＋</span> Добавить оборудование</a>{% endif %}
+</div>
+<section class="content-card filter-card">
+  <form method="get" class="filter-form">
+    <label class="search-field"><span class="search-symbol">⌕</span><input name="q" value="{{ q }}" placeholder="Поиск по названию, номеру, модели…" aria-label="Поиск оборудования"></label>
+    <select class="form-select" name="category" aria-label="Категория">
+      <option value="">Все категории</option>{% for c in categories %}<option value="{{ c.id }}" {% if category_id == c.id|string %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+    </select>
+    <select class="form-select" name="status" aria-label="Состояние">
+      <option value="">Все состояния</option>{% for s in statuses %}<option value="{{ s.code }}" {% if status_code == s.code %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
+    </select>
+    <select class="form-select" name="location" aria-label="Место хранения">
+      <option value="">Все места</option>{% for l in locations %}<option value="{{ l.id }}" {% if location_id == l.id|string %}selected{% endif %}>{{ l.name }}</option>{% endfor %}
+    </select>
+    <button class="btn btn-dark-soft" type="submit">Найти</button>
+    {% if q or category_id or status_code or location_id %}<a class="filter-reset" href="{{ url_for('equipment_list') }}">Сбросить</a>{% endif %}
+  </form>
+</section>
+<section class="content-card table-card">
+  <div class="section-heading table-heading">
+    <div><h2>Список оборудования</h2><p>Найдено: {{ total }}</p></div>
+    <span class="table-count">{{ total }} записей</span>
+  </div>
+  {% if rows %}
+  <div class="table-responsive">
+    <table class="table app-table align-middle">
+      <thead><tr><th>Оборудование</th><th>Инвентарный №</th><th>Категория</th><th>Состояние</th><th>Местонахождение</th><th>Ответственный</th><th></th></tr></thead>
+      <tbody>
+      {% for row in rows %}
+        <tr>
+          <td><a class="table-primary-link" href="{{ url_for('equipment_detail', equipment_id=row.id) }}">{{ row.name }}</a><small class="table-subline">{{ row.manufacturer }}{% if row.model %} {{ row.model }}{% endif %}</small></td>
+          <td><span class="mono-tag">{{ row.inventory_number }}</span></td>
+          <td>{{ row.category_name }}</td>
+          <td><span class="status-badge status-{{ row.status_code }}"><i></i>{{ row.status_name }}</span></td>
+          <td>{{ row.location_name or 'Не указано' }}</td>
+          <td>{{ row.employee_name or '—' }}</td>
+          <td class="text-end"><a class="icon-link" href="{{ url_for('equipment_detail', equipment_id=row.id) }}" aria-label="Открыть карточку">→</a></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if total > per_page %}
+  <div class="pagination-row">
+    <span>Страница {{ page }} из {{ ((total - 1) // per_page) + 1 }}</span>
+    <div>
+      {% if page > 1 %}<a class="btn btn-sm btn-light" href="{{ url_for('equipment_list', q=q, category=category_id, status=status_code, location=location_id, page=page-1) }}">← Назад</a>{% endif %}
+      {% if page * per_page < total %}<a class="btn btn-sm btn-light" href="{{ url_for('equipment_list', q=q, category=category_id, status=status_code, location=location_id, page=page+1) }}">Далее →</a>{% endif %}
+    </div>
+  </div>
+  {% endif %}
+  {% else %}
+  <div class="empty-state compact-empty">
+    <div class="empty-icon">⌕</div><h3>{% if q or category_id or status_code or location_id %}Ничего не найдено{% else %}Каталог пока пуст{% endif %}</h3>
+    <p>{% if q or category_id or status_code or location_id %}Попробуйте изменить условия поиска или сбросить фильтры.{% else %}Добавьте первую единицу оборудования, чтобы начать инвентарный учёт.{% endif %}</p>
+    {% if q or category_id or status_code or location_id %}<a class="btn btn-outline-primary" href="{{ url_for('equipment_list') }}">Сбросить фильтры</a>{% elif current_user.role_code in ['admin','operator'] %}<a class="btn btn-outline-primary" href="{{ url_for('equipment_new') }}">Добавить оборудование</a>{% endif %}
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Вход{% endblock %}
+{% block auth_content %}
+<div class="auth-brand"><span class="brand-mark">И</span><div><strong>Инвентарная</strong><small>Учёт оборудования</small></div></div>
+<section class="auth-card">
+  <div class="eyebrow">СИСТЕМА УЧЁТА</div>
+  <h1>С возвращением</h1>
+  <p class="muted">Войдите, чтобы продолжить работу с оборудованием.</p>
+  <form method="post" class="form-stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="field-label">Логин
+      <input class="form-control" name="username" required autocomplete="username" autofocus>
+    </label>
+    <label class="field-label">Пароль
+      <input class="form-control" type="password" name="password" required autocomplete="current-password">
+    </label>
+    <button class="btn btn-primary w-100 mt-2" type="submit">Войти в систему <span aria-hidden="true">→</span></button>
+  </form>
+</section>
+<p class="auth-footnote">Доступ предоставляется согласно назначенной роли.</p>
+{% endblock %}

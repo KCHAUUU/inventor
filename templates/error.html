@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Ошибка {{ code }}{% endblock %}
+{% block content %}
+<div class="empty-state large-empty">
+  <div class="empty-icon">!</div>
+  <div class="eyebrow">ОШИБКА {{ code }}</div>
+  <h1>Не удалось выполнить действие</h1>
+  <p>{{ message }}</p>
+  <a class="btn btn-primary" href="{{ url_for('dashboard') if current_user else url_for('login') }}">Вернуться</a>
+</div>
+{% endblock %}

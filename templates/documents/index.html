@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Документы и отчёты{% endblock %}
+{% block breadcrumb %}<span>Рабочее пространство</span><span class="crumb-sep">/</span><strong>Документы и отчёты</strong>{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><div class="eyebrow">ПЕЧАТНЫЕ ФОРМЫ</div><h1>Документы и отчёты</h1><p>Сформируйте актуальный документ из данных инвентарного каталога.</p></div>
+</div>
+<div class="document-grid">
+  <a class="document-card" href="{{ url_for('document_inventory') }}">
+    <span class="document-icon icon-green">▤</span><span class="document-kind">ВЕДОМОСТЬ</span>
+    <h2>Инвентарная ведомость</h2><p>Перечень оборудования с инвентарными номерами, состоянием, местом хранения и ответственными.</p>
+    <span class="document-link">Сформировать <b>→</b></span>
+  </a>
+  <a class="document-card" href="{{ url_for('document_operations') }}">
+    <span class="document-icon icon-blue">↻</span><span class="document-kind">ЖУРНАЛ</span>
+    <h2>История операций</h2><p>Сведения о регистрации, выдаче, возврате, перемещении и изменении состояния.</p>
+    <span class="document-link">Открыть историю <b>→</b></span>
+  </a>
+  <div class="document-card document-card-muted">
+    <span class="document-icon icon-amber">▧</span><span class="document-kind">АКТЫ</span>
+    <h2>Акты выдачи и возврата</h2><p>Печатная форма создаётся из записи об операции с указанием оборудования, получателя и даты.</p>
+    <span class="document-foot">Открываются из истории оборудования</span>
+  </div>
+</div>
+<div class="print-hint"><span class="print-hint-icon">i</span><p>Чтобы сохранить документ в PDF, выберите «Печать» и укажите в настройках печати сохранение в PDF.</p></div>
+{% endblock %}

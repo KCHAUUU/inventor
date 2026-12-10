@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Обзор{% endblock %}
+{% block breadcrumb %}<span>Рабочее пространство</span><span class="crumb-sep">/</span><strong>Обзор</strong>{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><div class="eyebrow">СВОДКА</div><h1>Добрый день, {{ current_user.full_name.split()[0] }}</h1><p>Состояние оборудования и последние действия в системе.</p></div>
+  {% if current_user.role_code in ['admin','operator'] %}
+  <a class="btn btn-primary" href="{{ url_for('equipment_new') }}"><span class="btn-plus">＋</span> Добавить оборудование</a>
+  {% endif %}
+</div>
+<section class="metric-grid">
+  <a class="metric-card metric-total" href="{{ url_for('equipment_list') }}">
+    <span class="metric-icon">▦</span><span class="metric-label">Всего единиц</span><strong>{{ counts.all }}</strong><span class="metric-foot">В инвентарном каталоге <span>↗</span></span>
+  </a>
+  <a class="metric-card" href="{{ url_for('equipment_list', status='available') }}">
+    <span class="metric-icon icon-green">✓</span><span class="metric-label">В наличии</span><strong>{{ counts.available }}</strong><span class="metric-foot">Готово к выдаче</span>
+  </a>
+  <a class="metric-card" href="{{ url_for('equipment_list', status='issued') }}">
+    <span class="metric-icon icon-blue">↗</span><span class="metric-label">Выдано</span><strong>{{ counts.issued }}</strong><span class="metric-foot">Закреплено за сотрудниками</span>
+  </a>
+  <a class="metric-card" href="{{ url_for('equipment_list', status='repair') }}">
+    <span class="metric-icon icon-amber">⚙</span><span class="metric-label">На ремонте</span><strong>{{ counts.repair }}</strong><span class="metric-foot">Требует внимания</span>
+  </a>
+</section>
+<section class="content-card">
+  <div class="section-heading">
+    <div><h2>Последние операции</h2><p>Недавние изменения в учёте оборудования</p></div>
+    <a class="text-link" href="{{ url_for('document_operations') }}">Вся история <span>→</span></a>
+  </div>
+  {% if recent %}
+  <div class="table-responsive">
+    <table class="table app-table align-middle">
+      <thead><tr><th>Операция</th><th>Оборудование</th><th>Дата</th><th>Ответственный</th><th></th></tr></thead>
+      <tbody>
+      {% for row in recent %}
+        <tr>
+          <td><span class="operation-dot op-{{ row.operation_type }}"></span>{{ operation_labels.get(row.operation_type, row.operation_type) }}</td>
+          <td><a class="table-primary-link" href="{{ url_for('equipment_detail', equipment_id=row.equipment_id) }}">{{ row.equipment_name }}</a><small class="table-subline">{{ row.inventory_number }}</small></td>
+          <td>{{ row.operation_date[:10] }}</td>
+          <td>{{ row.operator_name }}</td>
+          <td class="text-end"><a class="icon-link" href="{{ url_for('equipment_detail', equipment_id=row.equipment_id) }}" aria-label="Открыть оборудование">→</a></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state compact-empty"><div class="empty-icon">↻</div><h3>Операций пока нет</h3><p>Добавьте оборудование, чтобы начать вести учёт и историю перемещений.</p>
+    {% if current_user.role_code in ['admin','operator'] %}<a class="btn btn-outline-primary" href="{{ url_for('equipment_new') }}">Добавить первую единицу</a>{% endif %}
+  </div>
+  {% endif %}
+</section>
+<section class="quick-panel">
+  <div><span class="quick-icon">▤</span><div><strong>Документы и отчёты</strong><p>Инвентарная ведомость, акты и история операций</p></div></div>
+  <a class="btn btn-light" href="{{ url_for('documents_index') }}">Открыть раздел <span>→</span></a>
+</section>
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}{{ item.name }}{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('equipment_list') }}">Оборудование</a><span class="crumb-sep">/</span><strong>{{ item.inventory_number }}</strong>{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><div class="eyebrow">КАРТОЧКА ОБОРУДОВАНИЯ · {{ item.inventory_number }}</div><h1>{{ item.name }}</h1><p>{{ item.manufacturer }}{% if item.model %} {{ item.model }}{% endif %} · {{ item.category_name }}</p></div>
+  <div class="heading-actions">
+    {% if current_user.role_code in ['admin','operator'] and item.status_code != 'retired' %}
+      {% if item.status_code == 'available' %}<a class="btn btn-primary" href="{{ url_for('equipment_operation', equipment_id=item.id, kind='issue') }}">Выдать</a>{% endif %}
+      {% if item.status_code == 'issued' %}<a class="btn btn-primary" href="{{ url_for('equipment_operation', equipment_id=item.id, kind='return') }}">Оформить возврат</a>{% endif %}
+      <div class="dropdown">
+        <button class="btn btn-light dropdown-toggle" data-bs-toggle="dropdown" type="button">Действия</button>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li><a class="dropdown-item" href="{{ url_for('equipment_edit', equipment_id=item.id) }}">Изменить карточку</a></li>
+          <li><a class="dropdown-item" href="{{ url_for('equipment_operation', equipment_id=item.id, kind='move') }}">Переместить</a></li>
+          <li><a class="dropdown-item" href="{{ url_for('equipment_operation', equipment_id=item.id, kind='status') }}">Изменить состояние</a></li>
+        </ul>
+      </div>
+    {% endif %}
+    <a class="btn btn-light" href="{{ url_for('equipment_list') }}">К каталогу</a>
+  </div>
+</div>
+<div class="detail-grid">
+  <section class="content-card detail-main">
+    <div class="section-heading"><div><h2>Основные сведения</h2><p>Текущая карточка оборудования</p></div><span class="status-badge status-{{ item.status_code }}"><i></i>{{ item.status_name }}</span></div>
+    <div class="details-grid">
+      <div class="detail-cell"><span>Инвентарный номер</span><strong class="mono-tag">{{ item.inventory_number }}</strong></div>
+      <div class="detail-cell"><span>Серийный номер</span><strong>{{ item.serial_number or 'Не указан' }}</strong></div>
+      <div class="detail-cell"><span>Категория</span><strong>{{ item.category_name }}</strong></div>
+      <div class="detail-cell"><span>Производитель и модель</span><strong>{{ item.manufacturer or '—' }}{% if item.model %} {{ item.model }}{% endif %}</strong></div>
+      <div class="detail-cell"><span>Место хранения</span><strong>{{ item.location_name or 'Не указано' }}</strong></div>
+      <div class="detail-cell"><span>Ответственный сотрудник</span><strong>{{ item.employee_name or 'Не назначен' }}{% if item.employee_department %}<small>{{ item.employee_department }}</small>{% endif %}</strong></div>
+      <div class="detail-cell"><span>Дата поступления</span><strong>{{ item.received_date or 'Не указана' }}</strong></div>
+      <div class="detail-cell"><span>Обновлено</span><strong>{{ item.updated_at[:10] }}</strong></div>
+    </div>
+    {% if item.notes %}<div class="notes-box"><span>Примечание</span><p>{{ item.notes }}</p></div>{% endif %}
+  </section>
+  <aside class="content-card side-summary">
+    <div class="eyebrow">СОСТОЯНИЕ</div>
+    <div class="status-summary-mark status-{{ item.status_code }}"><i></i></div>
+    <h2>{{ item.status_name }}</h2>
+    <p>{% if item.status_code == 'issued' %}Оборудование закреплено за сотрудником.{% elif item.status_code == 'available' %}Оборудование доступно для выдачи.{% elif item.status_code == 'repair' %}Оборудование отмечено как находящееся на ремонте.{% else %}Оборудование списано и недоступно для операций.{% endif %}</p>
+    {% if current_user.role_code in ['admin','operator'] and item.status_code != 'retired' %}
+    <a class="side-action" href="{{ url_for('equipment_operation', equipment_id=item.id, kind='status') }}">Обновить состояние <span>→</span></a>
+    {% endif %}
+  </aside>
+</div>
+<section class="content-card history-card">
+  <div class="section-heading"><div><h2>История операций</h2><p>Регистрация, выдачи, возвраты и перемещения</p></div><span class="table-count">{{ history|length }} записей</span></div>
+  {% if history %}
+  <div class="table-responsive"><table class="table app-table align-middle">
+    <thead><tr><th>Операция</th><th>Дата</th><th>Изменение</th><th>Зарегистрировал</th><th></th></tr></thead>
+    <tbody>{% for op in history %}
+      <tr>
+        <td><span class="operation-dot op-{{ op.operation_type }}"></span>{{ operation_labels.get(op.operation_type, op.operation_type) }}</td>
+        <td>{{ op.operation_date[:10] }}</td>
+        <td class="change-cell">
+          {% if op.from_location_name != op.to_location_name and (op.from_location_name or op.to_location_name) %}<span>{{ op.from_location_name or '—' }} → {{ op.to_location_name or '—' }}</span>{% endif %}
+          {% if op.from_employee_name != op.to_employee_name and (op.from_employee_name or op.to_employee_name) %}<span>{{ op.from_employee_name or '—' }} → {{ op.to_employee_name or '—' }}</span>{% endif %}
+          {% if op.from_status_name != op.to_status_name and (op.from_status_name or op.to_status_name) %}<span>{{ op.from_status_name or '—' }} → {{ op.to_status_name or '—' }}</span>{% endif %}
+          {% if op.operation_type in ['issue','return'] %}<a class="tiny-link" href="{{ url_for('document_act', operation_id=op.id) }}">Открыть акт</a>{% endif %}
+        </td>
+        <td>{{ op.operator_name }}</td>
+        <td class="text-end">{% if op.note %}<span class="note-indicator" title="{{ op.note }}">Примечание</span>{% endif %}</td>
+      </tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% else %}<div class="empty-inline">История появится после первой операции с оборудованием.</div>{% endif %}
+</section>
+{% endblock %}

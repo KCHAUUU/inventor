@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Справочники{% endblock %}
+{% block breadcrumb %}<span>Рабочее пространство</span><span class="crumb-sep">/</span><strong>Справочники</strong>{% endblock %}
+{% block content %}
+<div class="page-heading"><div><div class="eyebrow">НАСТРОЙКА УЧЁТА</div><h1>Справочники</h1><p>Категории, места хранения и сотрудники для карточек и операций.</p></div></div>
+<div class="directory-grid">
+  <section class="content-card directory-card">
+    <div class="section-heading"><div><h2>Категории</h2><p>Типы оборудования</p></div><span class="directory-count">{{ categories|length }}</span></div>
+    <form method="post" class="directory-add">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="kind" value="category">
+      <label class="visually-hidden" for="category-name">Название категории</label><input id="category-name" class="form-control" name="name" required maxlength="80" placeholder="Например, Ноутбуки">
+      <button class="btn btn-primary" type="submit">Добавить</button>
+    </form>
+    <ul class="directory-list">{% for item in categories %}<li><span class="directory-bullet">▦</span>{{ item.name }}</li>{% else %}<li class="directory-empty">Категорий пока нет.</li>{% endfor %}</ul>
+  </section>
+  <section class="content-card directory-card">
+    <div class="section-heading"><div><h2>Места хранения</h2><p>Помещения и подразделения</p></div><span class="directory-count">{{ locations|length }}</span></div>
+    <form method="post" class="directory-add">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="kind" value="location">
+      <label class="visually-hidden" for="location-name">Название места хранения</label><input id="location-name" class="form-control" name="name" required maxlength="100" placeholder="Например, Кабинет 204">
+      <button class="btn btn-primary" type="submit">Добавить</button>
+    </form>
+    <ul class="directory-list">{% for item in locations %}<li><span class="directory-bullet">⌖</span>{{ item.name }}</li>{% else %}<li class="directory-empty">Мест хранения пока нет.</li>{% endfor %}</ul>
+  </section>
+  <section class="content-card directory-card">
+    <div class="section-heading"><div><h2>Сотрудники</h2><p>Получатели оборудования</p></div><span class="directory-count">{{ employees|length }}</span></div>
+    <form method="post" class="directory-add employee-add">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="kind" value="employee">
+      <label class="visually-hidden" for="employee-name">ФИО сотрудника</label><input id="employee-name" class="form-control" name="name" required maxlength="120" placeholder="Фамилия, имя">
+      <label class="visually-hidden" for="employee-department">Подразделение</label><input id="employee-department" class="form-control" name="department" maxlength="100" placeholder="Подразделение">
+      <button class="btn btn-primary" type="submit">Добавить</button>
+    </form>
+    <ul class="directory-list">{% for item in employees %}<li><span class="directory-bullet">♙</span><span>{{ item.full_name }}{% if item.department %}<small>{{ item.department }}</small>{% endif %}</span></li>{% else %}<li class="directory-empty">Сотрудников пока нет.</li>{% endfor %}</ul>
+  </section>
+</div>
+{% endblock %}
